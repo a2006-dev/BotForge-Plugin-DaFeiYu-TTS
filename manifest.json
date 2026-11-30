@@ -1,173 +1,25 @@
 {
   "id": "group-admin",
   "name": "群管",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api": 2,
   "author": "a2006-dev",
-  "description": "群规则登记、命中检查与违规留痕，并把命中结果整理成可发送的提醒文案。",
+  "description": "群成员禁言、解禁、移出，消息撤回，入群申请列表与审批。需要机器人为群管理员并在开放平台开通对应接口。",
   "homepage": "https://github.com/a2006-dev/BotForge-Plugin-DaFeiYu-TTS",
   "license": "MIT",
   "runtime": "android_sh",
-  "config": [
-    {
-      "name": "HIT_LIMIT",
-      "label": "默认显示条数",
-      "type": "text",
-      "default": "20",
-      "hint": "查看命中记录或成员记录时默认显示的条数，留空按 20 处理"
-    },
-    {
-      "name": "DEFAULT_ACTION",
-      "label": "默认处置动作",
-      "type": "text",
-      "default": "remind",
-      "hint": "新增规则未指定动作时使用，可选 remind、ignore、record"
-    }
-  ],
-  "ai_tools": [
-    {
-      "name": "group_admin_rules_list",
-      "description": "列出全部群规则，含模式、处置动作与启用状态。",
-      "entry": "main.sh",
-      "permission": "ALLOW",
-      "parameters": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "group_admin_rules_add",
-      "description": "新增一条群规则。pattern 以 re: 开头按正则匹配，否则按普通子串匹配。",
-      "entry": "main.sh",
-      "permission": "ASK",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "规则名，用于后续删除与命中标识"
-          },
-          "pattern": {
-            "type": "string",
-            "description": "匹配模式，re: 前缀表示正则，否则为子串"
-          },
-          "action": {
-            "type": "string",
-            "description": "命中后的处置动作，可选 remind、ignore、record，默认 remind"
-          }
-        },
-        "required": [
-          "name",
-          "pattern"
-        ]
-      }
-    },
-    {
-      "name": "group_admin_rules_remove",
-      "description": "按规则名删除一条群规则。",
-      "entry": "main.sh",
-      "permission": "ASK",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "要删除的规则名"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      }
-    },
-    {
-      "name": "group_admin_check",
-      "description": "检查一段文本是否命中群规则，返回命中规则、记录条数与建议处置动作。",
-      "entry": "main.sh",
-      "permission": "ALLOW",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string",
-            "description": "待检查的文本，通常是一条群消息原文"
-          }
-        },
-        "required": [
-          "text"
-        ]
-      }
-    },
-    {
-      "name": "group_admin_hits",
-      "description": "查看违规命中记录，按时间倒序显示。",
-      "entry": "main.sh",
-      "permission": "ALLOW",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "number",
-            "description": "显示条数，省略时用配置里的默认值"
-          }
-        }
-      }
-    },
-    {
-      "name": "group_admin_hits_clear",
-      "description": "清空全部违规命中记录，规则表不受影响。",
-      "entry": "main.sh",
-      "permission": "ASK",
-      "parameters": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "group_admin_members",
-      "description": "查看本机记录的群成员进出留痕。",
-      "entry": "main.sh",
-      "permission": "ALLOW",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "number",
-            "description": "显示条数，省略时用配置里的默认值"
-          }
-        }
-      }
-    }
-  ],
+  "config": [],
   "commands": [
-    {
-      "command": "群管",
-      "description": "打印规则数、命中数与最近 3 条命中",
-      "usage": "/群管 [入群|退群 成员名]",
-      "entry": "main.sh",
-      "timeout": 15,
-      "scope": [
-        "c2c",
-        "group"
-      ]
-    },
-    {
-      "command": "groupadmin",
-      "description": "打印规则数、命中数与最近 3 条命中",
-      "usage": "/groupadmin [join|leave 成员名]",
-      "entry": "main.sh",
-      "timeout": 15,
-      "scope": [
-        "c2c",
-        "group"
-      ]
-    }
+    { "command": "群管", "description": "查看群管可用指令与当前会话信息", "usage": "/群管", "entry": "help.sh", "timeout": 20, "scope": ["c2c", "group"] },
+    { "command": "禁言", "description": "禁言群成员，单次最多 10 人", "usage": "/禁言 <openid...> [时长]", "entry": "mute.sh", "timeout": 25, "scope": ["group"] },
+    { "command": "解禁", "description": "解除群成员禁言，单次最多 10 人", "usage": "/解禁 <openid...>", "entry": "unmute.sh", "timeout": 25, "scope": ["group"] },
+    { "command": "踢", "description": "把成员移出群聊，单次最多 20 人", "usage": "/踢 <openid...>", "entry": "kick.sh", "timeout": 25, "scope": ["group"] },
+    { "command": "撤回", "description": "撤回群消息，省略消息 id 时撤回触发的那条", "usage": "/撤回 [消息id]", "entry": "recall.sh", "timeout": 20, "scope": ["group"] },
+    { "command": "入群申请", "description": "列出当前群待审批的入群申请", "usage": "/入群申请", "entry": "joinlist.sh", "timeout": 25, "scope": ["group"] },
+    { "command": "同意申请", "description": "同意一条入群申请", "usage": "/同意申请 <单号> <openid>", "entry": "approve.sh", "timeout": 25, "scope": ["group"] },
+    { "command": "拒绝申请", "description": "拒绝一条入群申请，可附理由", "usage": "/拒绝申请 <单号> <openid> [理由]", "entry": "decline.sh", "timeout": 25, "scope": ["group"] }
   ],
   "permissions": [
-    {
-      "tag": "storage_write",
-      "risk": 2,
-      "description": "在插件目录写入规则与命中记录"
-    }
+    { "tag": "network", "risk": 1, "description": "通过宿主桥接调用群管理接口" }
   ]
 }
