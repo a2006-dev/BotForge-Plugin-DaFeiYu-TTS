@@ -1,41 +1,96 @@
 {
-  "id": "dafeiyu-tts",
-  "name": "大肥鱼 TTS",
+  "id": "group-admin",
+  "name": "群管",
   "version": "1.0.0",
   "api": 2,
   "author": "a2006-dev",
-  "description": "把文字合成为大肥鱼音色的语音，返回生成的 WAV 文件路径。",
-  "homepage": "https://licoai.tech",
+  "description": "群规则登记、命中检查与违规留痕，并把命中结果整理成可发送的提醒文案。",
+  "homepage": "https://github.com/a2006-dev/BotForge-Plugin-DaFeiYu-TTS",
   "license": "MIT",
   "runtime": "android_sh",
   "config": [
     {
-      "name": "API_KEY",
-      "label": "API Key",
+      "name": "HIT_LIMIT",
+      "label": "默认显示条数",
       "type": "text",
-      "required": true,
-      "hint": "在 https://licoai.tech 控制台兑换后复制整行密钥"
+      "default": "20",
+      "hint": "查看命中记录或成员记录时默认显示的条数，留空按 20 处理"
     },
     {
-      "name": "VOICE",
-      "label": "音色 ID",
+      "name": "DEFAULT_ACTION",
+      "label": "默认处置动作",
       "type": "text",
-      "default": "fish-luoli-mengmei",
-      "hint": "留空使用默认音色；可用 tts_voices 查询全部音色 ID"
+      "default": "remind",
+      "hint": "新增规则未指定动作时使用，可选 remind、ignore、record"
     }
   ],
   "ai_tools": [
     {
-      "name": "tts_speak",
-      "description": "把一段文字合成为语音，返回生成的 WAV 文件绝对路径。随后可用 send_to_user 把它发到当前会话。",
+      "name": "group_admin_rules_list",
+      "description": "列出全部群规则，含模式、处置动作与启用状态。",
+      "entry": "main.sh",
+      "permission": "ALLOW",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "group_admin_rules_add",
+      "description": "新增一条群规则。pattern 以 re: 开头按正则匹配，否则按普通子串匹配。",
       "entry": "main.sh",
       "permission": "ASK",
       "parameters": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "description": "规则名，用于后续删除与命中标识"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "匹配模式，re: 前缀表示正则，否则为子串"
+          },
+          "action": {
+            "type": "string",
+            "description": "命中后的处置动作，可选 remind、ignore、record，默认 remind"
+          }
+        },
+        "required": [
+          "name",
+          "pattern"
+        ]
+      }
+    },
+    {
+      "name": "group_admin_rules_remove",
+      "description": "按规则名删除一条群规则。",
+      "entry": "main.sh",
+      "permission": "ASK",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "要删除的规则名"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "group_admin_check",
+      "description": "检查一段文本是否命中群规则，返回命中规则、记录条数与建议处置动作。",
+      "entry": "main.sh",
+      "permission": "ALLOW",
+      "parameters": {
+        "type": "object",
+        "properties": {
           "text": {
             "type": "string",
-            "description": "要朗读的文字"
+            "description": "待检查的文本，通常是一条群消息原文"
           }
         },
         "required": [
@@ -44,31 +99,75 @@
       }
     },
     {
-      "name": "tts_voices",
-      "description": "列出当前密钥可用的音色 ID 与名称。",
+      "name": "group_admin_hits",
+      "description": "查看违规命中记录，按时间倒序显示。",
       "entry": "main.sh",
       "permission": "ALLOW",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "显示条数，省略时用配置里的默认值"
+          }
+        }
+      }
+    },
+    {
+      "name": "group_admin_hits_clear",
+      "description": "清空全部违规命中记录，规则表不受影响。",
+      "entry": "main.sh",
+      "permission": "ASK",
       "parameters": {
         "type": "object",
         "properties": {}
       }
     },
     {
-      "name": "tts_usage",
-      "description": "查询本周已用与剩余的合成时长。",
+      "name": "group_admin_members",
+      "description": "查看本机记录的群成员进出留痕。",
       "entry": "main.sh",
       "permission": "ALLOW",
       "parameters": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "显示条数，省略时用配置里的默认值"
+          }
+        }
       }
+    }
+  ],
+  "commands": [
+    {
+      "command": "群管",
+      "description": "打印规则数、命中数与最近 3 条命中",
+      "usage": "/群管 [入群|退群 成员名]",
+      "entry": "main.sh",
+      "timeout": 15,
+      "scope": [
+        "c2c",
+        "group"
+      ]
+    },
+    {
+      "command": "groupadmin",
+      "description": "打印规则数、命中数与最近 3 条命中",
+      "usage": "/groupadmin [join|leave 成员名]",
+      "entry": "main.sh",
+      "timeout": 15,
+      "scope": [
+        "c2c",
+        "group"
+      ]
     }
   ],
   "permissions": [
     {
-      "tag": "network",
-      "risk": 1,
-      "description": "访问 tts.licoai.tech 合成语音"
+      "tag": "storage_write",
+      "risk": 2,
+      "description": "在插件目录写入规则与命中记录"
     }
   ]
 }
