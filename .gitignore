@@ -1,0 +1,4 @@
+dist/*.zip
+out/
+*.wav
+.DS_Store
