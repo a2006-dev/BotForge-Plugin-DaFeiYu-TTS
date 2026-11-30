@@ -1,0 +1,74 @@
+{
+  "id": "dafeiyu-tts",
+  "name": "大肥鱼 TTS",
+  "version": "1.0.0",
+  "api": 2,
+  "author": "a2006-dev",
+  "description": "把文字合成为大肥鱼音色的语音，返回生成的 WAV 文件路径。",
+  "homepage": "https://licoai.tech",
+  "license": "MIT",
+  "runtime": "android_sh",
+  "config": [
+    {
+      "name": "API_KEY",
+      "label": "API Key",
+      "type": "text",
+      "required": true,
+      "hint": "在 https://licoai.tech 控制台兑换后复制整行密钥"
+    },
+    {
+      "name": "VOICE",
+      "label": "音色 ID",
+      "type": "text",
+      "default": "fish-luoli-mengmei",
+      "hint": "留空使用默认音色；可用 tts_voices 查询全部音色 ID"
+    }
+  ],
+  "ai_tools": [
+    {
+      "name": "tts_speak",
+      "description": "把一段文字合成为语音，返回生成的 WAV 文件绝对路径。随后可用 send_to_user 把它发到当前会话。",
+      "entry": "main.sh",
+      "permission": "ASK",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要朗读的文字"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "tts_voices",
+      "description": "列出当前密钥可用的音色 ID 与名称。",
+      "entry": "main.sh",
+      "permission": "ALLOW",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "tts_usage",
+      "description": "查询本周已用与剩余的合成时长。",
+      "entry": "main.sh",
+      "permission": "ALLOW",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "tag": "network",
+      "risk": 1,
+      "description": "访问 tts.licoai.tech 合成语音"
+    }
+  ]
+}
