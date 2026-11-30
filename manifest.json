@@ -5,7 +5,7 @@
   "api": 2,
   "author": "a2006-dev",
   "description": "群成员禁言、解禁、移出，消息撤回，入群申请列表与审批。需要机器人为群管理员并在开放平台开通对应接口。",
-  "homepage": "https://github.com/a2006-dev/BotForge-Plugin-DaFeiYu-TTS",
+  "homepage": "https://github.com/a2006-dev/BotForge-Plugin-GroupAdmin",
   "license": "MIT",
   "runtime": "android_sh",
   "config": [],
